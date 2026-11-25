@@ -33,6 +33,9 @@ findCommonPreAndSuffix strings =
         splitFileNames =
             List.map (splitAny [ ".", " ", "_", "/" ]) strings
 
+        caseInsensitiveEquals a b =
+            String.toLower a == String.toLower b
+
         findCommonPrefix : List (List String) -> List String
         findCommonPrefix xs =
             case Maybe.combine (List.map List.uncons xs) of
@@ -46,7 +49,7 @@ findCommonPreAndSuffix strings =
                     []
 
                 Just (( head_, tail_ ) :: rest) ->
-                    if List.all ((\a -> a == head_) << Tuple.first) rest then
+                    if List.all (caseInsensitiveEquals head_ << Tuple.first) rest then
                         head_ :: findCommonPrefix (tail_ :: List.map Tuple.second rest)
 
                     else
