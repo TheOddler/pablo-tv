@@ -12,6 +12,7 @@ import Maybe.Extra as Maybe
 import NaturalOrdering
 import Routes
 import String.Util as String
+import Time exposing (Posix)
 
 
 viewHome :
@@ -166,6 +167,18 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
         files =
             NaturalOrdering.sortBy (\( _, name, _ ) -> name) unsortedFiles
 
+        lastViewedFileName : Maybe BE.VideoFileName
+        lastViewedFileName =
+            let
+                comparableWatched : Maybe Posix -> Int
+                comparableWatched mTime =
+                    mTime
+                        |> Maybe.withDefault (Time.millisToPosix 0)
+                        |> Time.posixToMillis
+            in
+            List.maximumBy (\( _, _, d ) -> comparableWatched d.watched) files
+                |> Maybe.map (\( _, name, _ ) -> name)
+
         namesWithoutExtension : List BE.VideoFileName
         namesWithoutExtension =
             List.map (\( _, name, _ ) -> name) files
@@ -178,6 +191,10 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
 
         subDirs =
             NaturalOrdering.sortBy .name unsortedSubDirs
+
+        lastWatchedSubDir : Maybe AggDir.AggDirInfo
+        lastWatchedSubDir =
+            List.maximumBy (\sd -> Time.posixToMillis sd.lastWatched) subDirs
 
         ( title, subTitle ) =
             case mDirPath |> Maybe.andThen (\(Routes.DirPath _ p) -> List.last p) of
@@ -307,7 +324,16 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                                         BE.ActionPlayPath
                                             { path = Routes.toRawWebPathFile dirPath rawName }
                                 ]
-                                [ i [ A.class "fa-solid fa-play" ] []
+                                [ i
+                                    [ A.class "fa-solid"
+                                    , A.class <|
+                                        if Just rawName == lastViewedFileName then
+                                            "fa-forward"
+
+                                        else
+                                            "fa-play"
+                                    ]
+                                    []
                                 , if nameComponents.commonPrefix == "" then
                                     text ""
 
@@ -369,7 +395,16 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                                 [ A.href <| Routes.toHref <| Routes.Dir aggDir.path
                                 , A.class "name"
                                 ]
-                                [ i [ A.class "fa-regular fa-folder-open" ] []
+                                [ i
+                                    [ A.class "fa-regular"
+                                    , A.class <|
+                                        if Just aggDir == lastWatchedSubDir then
+                                            "fa-folder-open"
+
+                                        else
+                                            "fa-folder-closed"
+                                    ]
+                                    []
                                 , nbsp
                                 , span [] [ text aggDir.name ]
                                 ]
