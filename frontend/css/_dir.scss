@@ -3,8 +3,8 @@
   flex-direction: column;
   align-items: center;
   // Need to set the height so the poster shrinks if it's too big, otherwise this container just grows
-  height: 100%;
-  width: 100%;
+  height: 100svh;
+  width: 100dvw;
 
   >* {
     flex-shrink: 0;
