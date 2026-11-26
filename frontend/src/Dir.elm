@@ -177,6 +177,7 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                         |> Time.posixToMillis
             in
             List.maximumBy (\( _, _, d ) -> comparableWatched d.watched) files
+                |> Maybe.filter (\( _, _, data ) -> Maybe.isJust data.watched)
                 |> Maybe.map (\( _, name, _ ) -> name)
 
         namesWithoutExtension : List BE.VideoFileName
