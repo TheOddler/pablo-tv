@@ -12,7 +12,7 @@ import Maybe.Extra as Maybe
 import NaturalOrdering
 import Routes
 import String.Util as String
-import Time exposing (Posix)
+import Time
 
 
 viewHome :
@@ -170,15 +170,16 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
         lastViewedFileName : Maybe BE.VideoFileName
         lastViewedFileName =
             let
-                comparableWatched : Maybe Posix -> Int
-                comparableWatched mTime =
-                    mTime
-                        |> Maybe.withDefault (Time.millisToPosix 0)
-                        |> Time.posixToMillis
+                takeWatched :
+                    ( Routes.DirPath, BE.VideoFileName, BE.VideoFileData )
+                    -> Maybe ( BE.VideoFileName, Time.Posix )
+                takeWatched ( _, name, d ) =
+                    d.watched |> Maybe.map (\watched -> ( name, watched ))
             in
-            List.maximumBy (\( _, _, d ) -> comparableWatched d.watched) files
-                |> Maybe.filter (\( _, _, data ) -> Maybe.isJust data.watched)
-                |> Maybe.map (\( _, name, _ ) -> name)
+            files
+                |> List.filterMap takeWatched
+                |> List.maximumBy (\( _, watched ) -> Time.posixToMillis watched)
+                |> Maybe.map (\( name, _ ) -> name)
 
         namesWithoutExtension : List BE.VideoFileName
         namesWithoutExtension =
