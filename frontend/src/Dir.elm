@@ -196,7 +196,15 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
 
         lastWatchedSubDir : Maybe AggDir.AggDirInfo
         lastWatchedSubDir =
-            List.maximumBy (\sd -> Time.posixToMillis sd.lastWatched) subDirs
+            let
+                takeWatched : AggDir.AggDirInfo -> Maybe ( AggDir.AggDirInfo, Time.Posix )
+                takeWatched info =
+                    info.lastWatched |> Maybe.map (\watched -> ( info, watched ))
+            in
+            subDirs
+                |> List.filterMap takeWatched
+                |> List.maximumBy (\( _, lastWatched ) -> Time.posixToMillis lastWatched)
+                |> Maybe.map (\( info, _ ) -> info)
 
         ( title, subTitle ) =
             case mDirPath |> Maybe.andThen (\(Routes.DirPath _ p) -> List.last p) of

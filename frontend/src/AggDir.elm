@@ -18,7 +18,7 @@ type alias AggDirInfo =
     , path : Routes.DirPath
     , image : Maybe BE.Image
     , lastAdded : Time.Posix
-    , lastWatched : Time.Posix
+    , lastWatched : Maybe Time.Posix
     , videoFileCount : Int
     , playedVideoFileCount : Int
     }
@@ -58,12 +58,11 @@ calcAggInfo (Routes.DirPath root parentPath) name info =
                 |> Time.maximum
                 |> Maybe.withDefault (Time.millisToPosix 0)
 
-        calcLastWatched : List BE.VideoFileData -> Time.Posix
+        calcLastWatched : List BE.VideoFileData -> Maybe Time.Posix
         calcLastWatched files =
             List.map .watched files
                 |> Maybe.values
                 |> Time.maximum
-                |> Maybe.withDefault (Time.millisToPosix 0)
 
         countPlayed : List BE.VideoFileData -> Int
         countPlayed files =
@@ -76,7 +75,7 @@ calcAggInfo (Routes.DirPath root parentPath) name info =
             , path = Routes.DirPath root <| parentPath ++ [ name ]
             , image = info.image
             , lastAdded = Time.millisToPosix 0
-            , lastWatched = Time.millisToPosix 0
+            , lastWatched = Nothing
             , videoFileCount = 0
             , playedVideoFileCount = 0
             }
@@ -89,7 +88,7 @@ calcAggInfo (Routes.DirPath root parentPath) name info =
                     Time.max agg.lastAdded <|
                         calcLastAdded (Dict.values dd.videoFiles)
                 , lastWatched =
-                    Time.max agg.lastWatched <|
+                    Time.maxMaybe agg.lastWatched <|
                         calcLastWatched (Dict.values dd.videoFiles)
                 , videoFileCount =
                     agg.videoFileCount
@@ -145,7 +144,7 @@ filterAndSort filter sorting list =
                     List.sortBy (negate << Time.posixToMillis << .lastAdded)
 
                 RecentlyWatched ->
-                    List.sortBy (negate << Time.posixToMillis << .lastWatched)
+                    List.sortBy (negate << Time.maybePosixToMillis << .lastWatched)
 
                 Shuffled seed ->
                     \a ->
