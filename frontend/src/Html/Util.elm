@@ -8,3 +8,10 @@ import Html exposing (..)
 nbsp : Html msg
 nbsp =
     text "\u{00A0}"
+
+
+{-| A left-to-right marker, useful for when using `direction: rtl;` in css.
+-}
+lrm : Html msg
+lrm =
+    text "\u{200E}"

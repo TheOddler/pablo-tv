@@ -340,7 +340,7 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                                     text ""
 
                                   else
-                                    span [ A.class "prefix" ] [ nbsp, text nameComponents.commonPrefix ]
+                                    span [ A.class "prefix" ] [ nbsp, text nameComponents.commonPrefix, lrm ]
                                 , span [ A.class "unique" ] [ text uniqueMiddle ]
                                 , if nameComponents.commonSuffix == "" then
                                     text ""
