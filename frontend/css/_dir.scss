@@ -31,12 +31,13 @@
     }
 
     .row {
-      // display: contents makes it as if the element doesn't exist, and thus the children will be in the grid
-      display: contents;
+      display: grid;
+      grid-column: 1 / -1; // The row starts at the fist grid line and ends at the last one, so essentially the whole row
+      grid-template-columns: subgrid; // Make this a subgrid so that the elements still align
 
       .name {
         overflow: hidden;
-        padding: 0.5rem 1rem;
+        padding: 0.5rem 1rem 0.5rem 0.5rem;
         display: flex;
         flex-wrap: nowrap;
         justify-content: flex-start;
@@ -74,6 +75,14 @@
 
       i {
         font-size: 1.5em;
+      }
+
+      &.last-watched .name {
+        border-bottom: 1px inset;
+        border-image: linear-gradient(to left,
+            transparent,
+            rgb(from currentColor r g b / 0.5) 10% 90%,
+            transparent) 1;
       }
     }
 

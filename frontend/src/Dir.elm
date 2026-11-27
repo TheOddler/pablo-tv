@@ -315,6 +315,9 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                                     ++ uniqueMiddle
                                     ++ " "
                                     ++ nameComponents.commonSuffix
+
+                            isLastWatched =
+                                Just rawName == lastViewedFileName
                         in
                         div
                             [ A.class "row"
@@ -325,6 +328,12 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
 
                                     Just _ ->
                                         "watched"
+                            , A.class <|
+                                if isLastWatched then
+                                    "last-watched"
+
+                                else
+                                    ""
                             ]
                             [ button
                                 [ A.class "name like-link"
@@ -337,7 +346,7 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                                 [ i
                                     [ A.class "fa-solid"
                                     , A.class <|
-                                        if Just rawName == lastViewedFileName then
+                                        if isLastWatched then
                                             "fa-forward"
 
                                         else
@@ -389,17 +398,29 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
             div [ A.class "section" ] <|
                 List.map
                     (\aggDir ->
-                        div
-                            [ A.class "row"
-                            , A.class <|
+                        let
+                            isLastWatched =
+                                Just aggDir == lastWatchedSubDir
+
+                            watchedWatchingUnwatched a b c =
                                 if aggDir.videoFileCount == aggDir.playedVideoFileCount then
-                                    "watched"
+                                    a
 
                                 else if aggDir.playedVideoFileCount > 0 then
-                                    "watching"
+                                    b
 
                                 else
-                                    "unwatched"
+                                    c
+                        in
+                        div
+                            [ A.class "row"
+                            , A.class <| watchedWatchingUnwatched "watched" "watching" "unwatched"
+                            , A.class <|
+                                if isLastWatched then
+                                    "last-watched"
+
+                                else
+                                    ""
                             ]
                             [ a
                                 [ A.href <| Routes.toHref <| Routes.Dir aggDir.path
@@ -408,7 +429,7 @@ view_ mDirPath dirImage unsortedFiles unsortedSubDirs doAction =
                                 [ i
                                     [ A.class "fa-regular"
                                     , A.class <|
-                                        if Just aggDir == lastWatchedSubDir then
+                                        if isLastWatched then
                                             "fa-folder-open"
 
                                         else
